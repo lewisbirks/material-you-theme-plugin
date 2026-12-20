@@ -13,8 +13,18 @@
       </div>
     </f:entry>
 
-    <f:entry title="${%Colour scheme}" field="scheme" description="${%schemeDescription}">
+    <j:invokeStatic var="materialYouSchemes"
+                    className="io.jenkins.plugins.theme.materialyou.MaterialYouScheme"
+                    method="values" />
+    <f:entry title="${%Colour scheme}"
+             field="scheme"
+             description="${instance.scheme != null ? instance.scheme.description : materialYouSchemes[0].description}">
       <f:select />
+      <div hidden="hidden" aria-hidden="true">
+        <j:forEach var="schemeOption" items="${materialYouSchemes}">
+          <span data-scheme-description="${schemeOption.name()}">${schemeOption.description}</span>
+        </j:forEach>
+      </div>
     </f:entry>
 
     <f:entry title="${%Contrast level}" field="contrast" description="${%contrastDescription}">

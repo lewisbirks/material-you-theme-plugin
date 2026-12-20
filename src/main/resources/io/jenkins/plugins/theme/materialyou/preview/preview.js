@@ -101,6 +101,7 @@
     const colorPicker = root.querySelector(".my-palette-config__color-picker");
     const hexInput = root.querySelector(".my-palette-config__color-hex");
     const schemeSelect = root.querySelector("select[name$='scheme']");
+    const schemeDescription = schemeSelect?.closest(".jenkins-form-item")?.querySelector(".jenkins-form-description");
     const contrastSelect = root.querySelector("select[name$='contrast']");
     const lightCard = root.querySelector("[data-preview-mode='light']");
     const darkCard = root.querySelector("[data-preview-mode='dark']");
@@ -184,7 +185,20 @@
       }
     });
 
-    schemeSelect?.addEventListener("change", schedulePreview);
+    function updateSchemeDescription() {
+      if (!schemeSelect || !schemeDescription) {
+        return;
+      }
+      const match = root.querySelector(`[data-scheme-description='${schemeSelect.value}']`);
+      if (match) {
+        schemeDescription.textContent = match.textContent;
+      }
+    }
+
+    schemeSelect?.addEventListener("change", () => {
+      updateSchemeDescription();
+      schedulePreview();
+    });
     contrastSelect?.addEventListener("change", schedulePreview);
     customToggle?.addEventListener("change", () => updatePageStylesheets(buildParams()));
 
@@ -192,6 +206,7 @@
     if (initial) {
       colorPicker.value = initial;
     }
+    updateSchemeDescription();
     refreshPreview(false);
   });
 })();
