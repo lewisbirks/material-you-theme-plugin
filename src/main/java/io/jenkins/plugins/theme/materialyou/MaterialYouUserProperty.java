@@ -81,7 +81,7 @@ public class MaterialYouUserProperty extends UserProperty {
         return new MaterialYouSettings(getSeedColor(), getScheme(), getContrast());
     }
 
-    @Extension
+    @Extension(ordinal = Integer.MAX_VALUE - 1)
     public static class DescriptorImpl extends UserPropertyDescriptor {
 
         @Override
