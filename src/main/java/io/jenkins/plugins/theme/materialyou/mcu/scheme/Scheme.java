@@ -217,6 +217,7 @@ public class Scheme {
   public void setPrimary(int primary) {
     this.primary = primary;
   }
+
   public Scheme withPrimary(int primary) {
     this.primary = primary;
     return this;
@@ -229,6 +230,7 @@ public class Scheme {
   public void setOnPrimary(int onPrimary) {
     this.onPrimary = onPrimary;
   }
+
   public Scheme withOnPrimary(int onPrimary) {
     this.onPrimary = onPrimary;
     return this;
@@ -241,6 +243,7 @@ public class Scheme {
   public void setPrimaryContainer(int primaryContainer) {
     this.primaryContainer = primaryContainer;
   }
+
   public Scheme withPrimaryContainer(int primaryContainer) {
     this.primaryContainer = primaryContainer;
     return this;
@@ -253,6 +256,7 @@ public class Scheme {
   public void setOnPrimaryContainer(int onPrimaryContainer) {
     this.onPrimaryContainer = onPrimaryContainer;
   }
+
   public Scheme withOnPrimaryContainer(int onPrimaryContainer) {
     this.onPrimaryContainer = onPrimaryContainer;
     return this;
@@ -265,6 +269,7 @@ public class Scheme {
   public void setSecondary(int secondary) {
     this.secondary = secondary;
   }
+
   public Scheme withSecondary(int secondary) {
     this.secondary = secondary;
     return this;
@@ -277,6 +282,7 @@ public class Scheme {
   public void setOnSecondary(int onSecondary) {
     this.onSecondary = onSecondary;
   }
+
   public Scheme withOnSecondary(int onSecondary) {
     this.onSecondary = onSecondary;
     return this;
@@ -289,6 +295,7 @@ public class Scheme {
   public void setSecondaryContainer(int secondaryContainer) {
     this.secondaryContainer = secondaryContainer;
   }
+
   public Scheme withSecondaryContainer(int secondaryContainer) {
     this.secondaryContainer = secondaryContainer;
     return this;
@@ -301,6 +308,7 @@ public class Scheme {
   public void setOnSecondaryContainer(int onSecondaryContainer) {
     this.onSecondaryContainer = onSecondaryContainer;
   }
+
   public Scheme withOnSecondaryContainer(int onSecondaryContainer) {
     this.onSecondaryContainer = onSecondaryContainer;
     return this;
@@ -313,6 +321,7 @@ public class Scheme {
   public void setTertiary(int tertiary) {
     this.tertiary = tertiary;
   }
+
   public Scheme withTertiary(int tertiary) {
     this.tertiary = tertiary;
     return this;
@@ -325,6 +334,7 @@ public class Scheme {
   public void setOnTertiary(int onTertiary) {
     this.onTertiary = onTertiary;
   }
+
   public Scheme withOnTertiary(int onTertiary) {
     this.onTertiary = onTertiary;
     return this;
@@ -337,6 +347,7 @@ public class Scheme {
   public void setTertiaryContainer(int tertiaryContainer) {
     this.tertiaryContainer = tertiaryContainer;
   }
+
   public Scheme withTertiaryContainer(int tertiaryContainer) {
     this.tertiaryContainer = tertiaryContainer;
     return this;
@@ -349,6 +360,7 @@ public class Scheme {
   public void setOnTertiaryContainer(int onTertiaryContainer) {
     this.onTertiaryContainer = onTertiaryContainer;
   }
+
   public Scheme withOnTertiaryContainer(int onTertiaryContainer) {
     this.onTertiaryContainer = onTertiaryContainer;
     return this;
@@ -361,6 +373,7 @@ public class Scheme {
   public void setError(int error) {
     this.error = error;
   }
+
   public Scheme withError(int error) {
     this.error = error;
     return this;
@@ -373,6 +386,7 @@ public class Scheme {
   public void setOnError(int onError) {
     this.onError = onError;
   }
+
   public Scheme withOnError(int onError) {
     this.onError = onError;
     return this;
@@ -385,6 +399,7 @@ public class Scheme {
   public void setErrorContainer(int errorContainer) {
     this.errorContainer = errorContainer;
   }
+
   public Scheme withErrorContainer(int errorContainer) {
     this.errorContainer = errorContainer;
     return this;
@@ -397,6 +412,7 @@ public class Scheme {
   public void setOnErrorContainer(int onErrorContainer) {
     this.onErrorContainer = onErrorContainer;
   }
+
   public Scheme withOnErrorContainer(int onErrorContainer) {
     this.onErrorContainer = onErrorContainer;
     return this;
@@ -409,6 +425,7 @@ public class Scheme {
   public void setBackground(int background) {
     this.background = background;
   }
+
   public Scheme withBackground(int background) {
     this.background = background;
     return this;
@@ -421,6 +438,7 @@ public class Scheme {
   public void setOnBackground(int onBackground) {
     this.onBackground = onBackground;
   }
+
   public Scheme withOnBackground(int onBackground) {
     this.onBackground = onBackground;
     return this;
@@ -433,6 +451,7 @@ public class Scheme {
   public void setSurface(int surface) {
     this.surface = surface;
   }
+
   public Scheme withSurface(int surface) {
     this.surface = surface;
     return this;
@@ -445,6 +464,7 @@ public class Scheme {
   public void setOnSurface(int onSurface) {
     this.onSurface = onSurface;
   }
+
   public Scheme withOnSurface(int onSurface) {
     this.onSurface = onSurface;
     return this;
@@ -457,6 +477,7 @@ public class Scheme {
   public void setSurfaceVariant(int surfaceVariant) {
     this.surfaceVariant = surfaceVariant;
   }
+
   public Scheme withSurfaceVariant(int surfaceVariant) {
     this.surfaceVariant = surfaceVariant;
     return this;
@@ -469,6 +490,7 @@ public class Scheme {
   public void setOnSurfaceVariant(int onSurfaceVariant) {
     this.onSurfaceVariant = onSurfaceVariant;
   }
+
   public Scheme withOnSurfaceVariant(int onSurfaceVariant) {
     this.onSurfaceVariant = onSurfaceVariant;
     return this;
@@ -481,6 +503,7 @@ public class Scheme {
   public void setOutline(int outline) {
     this.outline = outline;
   }
+
   public Scheme withOutline(int outline) {
     this.outline = outline;
     return this;
@@ -493,6 +516,7 @@ public class Scheme {
   public void setOutlineVariant(int outlineVariant) {
     this.outlineVariant = outlineVariant;
   }
+
   public Scheme withOutlineVariant(int outlineVariant) {
     this.outlineVariant = outlineVariant;
     return this;
@@ -505,6 +529,7 @@ public class Scheme {
   public void setShadow(int shadow) {
     this.shadow = shadow;
   }
+
   public Scheme withShadow(int shadow) {
     this.shadow = shadow;
     return this;
@@ -517,6 +542,7 @@ public class Scheme {
   public void setScrim(int scrim) {
     this.scrim = scrim;
   }
+
   public Scheme withScrim(int scrim) {
     this.scrim = scrim;
     return this;
@@ -529,6 +555,7 @@ public class Scheme {
   public void setInverseSurface(int inverseSurface) {
     this.inverseSurface = inverseSurface;
   }
+
   public Scheme withInverseSurface(int inverseSurface) {
     this.inverseSurface = inverseSurface;
     return this;
@@ -541,6 +568,7 @@ public class Scheme {
   public void setInverseOnSurface(int inverseOnSurface) {
     this.inverseOnSurface = inverseOnSurface;
   }
+
   public Scheme withInverseOnSurface(int inverseOnSurface) {
     this.inverseOnSurface = inverseOnSurface;
     return this;
@@ -553,6 +581,7 @@ public class Scheme {
   public void setInversePrimary(int inversePrimary) {
     this.inversePrimary = inversePrimary;
   }
+
   public Scheme withInversePrimary(int inversePrimary) {
     this.inversePrimary = inversePrimary;
     return this;

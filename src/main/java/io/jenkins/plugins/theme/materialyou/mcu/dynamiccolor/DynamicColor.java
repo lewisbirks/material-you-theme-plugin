@@ -417,47 +417,58 @@ public final class DynamicColor {
     private Function<DynamicScheme, ContrastCurve> contrastCurve;
     private Function<DynamicScheme, ToneDeltaPair> toneDeltaPair;
     private Function<DynamicScheme, Double> opacity;
+
     public Builder setName(@NonNull String name) {
       this.name = name;
       return this;
     }
+
     public Builder setPalette(@NonNull Function<DynamicScheme, TonalPalette> palette) {
       this.palette = palette;
       return this;
     }
+
     public Builder setTone(@NonNull Function<DynamicScheme, Double> tone) {
       this.tone = tone;
       return this;
     }
+
     public Builder setIsBackground(boolean isBackground) {
       this.isBackground = isBackground;
       return this;
     }
+
     public Builder setChromaMultiplier(@NonNull Function<DynamicScheme, Double> chromaMultiplier) {
       this.chromaMultiplier = chromaMultiplier;
       return this;
     }
+
     public Builder setBackground(@NonNull Function<DynamicScheme, DynamicColor> background) {
       this.background = background;
       return this;
     }
+
     public Builder setSecondBackground(
         @NonNull Function<DynamicScheme, DynamicColor> secondBackground) {
       this.secondBackground = secondBackground;
       return this;
     }
+
     public Builder setContrastCurve(@NonNull Function<DynamicScheme, ContrastCurve> contrastCurve) {
       this.contrastCurve = contrastCurve;
       return this;
     }
+
     public Builder setToneDeltaPair(@NonNull Function<DynamicScheme, ToneDeltaPair> toneDeltaPair) {
       this.toneDeltaPair = toneDeltaPair;
       return this;
     }
+
     public Builder setOpacity(@NonNull Function<DynamicScheme, Double> opacity) {
       this.opacity = opacity;
       return this;
     }
+
     Builder extendSpecVersion(SpecVersion specVersion, DynamicColor extendedColor) {
       validateExtendedColor(specVersion, extendedColor);
 
