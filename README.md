@@ -42,7 +42,7 @@ appearance:
 ```bash
 mvn verify                                         # Run tests, SpotBugs, Spotless, and build the .hpi
 mvn hpi:run                                        # Launch a local Jenkins instance with the plugin installed
-java scripts/SyncMaterialColorUtilities.java       # Sync vendored material-color-utilities sources
+java scripts/SyncMaterialColorUtilities.java       # Sync vendored material-color-utilities sources (Java 25+)
 ```
 
 ## License
