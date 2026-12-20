@@ -6,6 +6,7 @@ import hudson.Extension;
 import hudson.ExtensionList;
 import hudson.util.FormValidation;
 import hudson.util.ListBoxModel;
+import io.jenkins.plugins.thememanager.ThemeManagerPageDecorator;
 import jenkins.appearance.AppearanceCategory;
 import jenkins.model.GlobalConfiguration;
 import jenkins.model.GlobalConfigurationCategory;
@@ -14,7 +15,7 @@ import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
 
 /** Instance-wide Material You palette configuration shown under Manage Jenkins -> Appearance. */
-@Extension
+@Extension(ordinal = ThemeManagerPageDecorator.THEME_ORDINAL - 1)
 @Symbol("materialYouTheme")
 public class MaterialYouGlobalConfiguration extends GlobalConfiguration {
 
