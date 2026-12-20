@@ -2,6 +2,8 @@
 
 Dynamic Material You (Material 3) **Light** and **Dark** themes for Jenkins, generated on the fly from a single seed colour, scheme variant, and contrast level.
 
+![Material You Light and Dark Jenkins Dashboard](docs/dashboard.webp)
+
 ## Features
 
 - **Light & Dark themes** — Registers namespaced `Material You Light` and `Material You Dark` themes in the Jenkins Theme Manager picker, with automatic system appearance switching.
@@ -11,6 +13,10 @@ Dynamic Material You (Material 3) **Light** and **Dark** themes for Jenkins, gen
 - **Instance & per-user configuration** — Configure defaults in **Manage Jenkins → Appearance**, with optional per-user overrides in **User → Appearance** (respecting *Do not allow users to select a different theme*).
 - **Live preview** — Changes update the Appearance page, Theme Picker cards, and inline Light/Dark swatches immediately.
 - **Configuration as Code (JCasC)** — Full declarative configuration and export support.
+
+## Appearance Configuration
+
+![Material You Theme configuration in Jenkins Appearance](docs/appearance-page.webp)
 
 ## Requirements
 
