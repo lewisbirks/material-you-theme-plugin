@@ -3,7 +3,8 @@ work/
 .classpath
 .project
 .settings/
-.idea/
+.idea/*
+!.idea/icon.svg
 *.iml
 *.iws
 *.ipr
