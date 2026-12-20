@@ -1,0 +1,10 @@
+target/
+work/
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store

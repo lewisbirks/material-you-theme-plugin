@@ -1,0 +1,62 @@
+<?jelly escape-by-default='true'?>
+<j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:st="jelly:stapler">
+  <st:adjunct includes="io.jenkins.plugins.theme.materialyou.preview.preview" />
+
+  <div class="my-palette-config" data-preview-url="${rootURL}/theme-material-you/preview.json">
+    <f:entry title="${%Seed colour}" field="seedColor" description="${%seedColorDescription}">
+      <div class="my-palette-config__color-row">
+        <input type="color"
+               class="my-palette-config__color-picker"
+               value="${instance.seedColor != null ? instance.seedColor : '#6750A4'}"
+               aria-label="${%Pick seed colour}" />
+        <f:textbox default="#6750A4" placeholder="#6750A4" clazz="my-palette-config__color-hex" />
+      </div>
+    </f:entry>
+
+    <f:entry title="${%Colour scheme}" field="scheme" description="${%schemeDescription}">
+      <f:select />
+    </f:entry>
+
+    <f:entry title="${%Contrast level}" field="contrast" description="${%contrastDescription}">
+      <f:select />
+    </f:entry>
+
+    <f:entry title="${%Preview}">
+      <div class="my-preview" aria-live="polite">
+        <div class="my-preview__card" data-preview-mode="light">
+          <div class="my-preview__header">
+            <span class="my-preview__label">${%Light}</span>
+            <span class="my-preview__pill">${%Accent}</span>
+          </div>
+          <div class="my-preview__surface">
+            <div class="my-preview__title">Jenkins Pipeline</div>
+            <div class="my-preview__subtitle">Last build #42 · 2m ago</div>
+            <div class="my-preview__swatches">
+              <span class="my-preview__swatch" data-swatch="green" title="Success" />
+              <span class="my-preview__swatch" data-swatch="red" title="Failure" />
+              <span class="my-preview__swatch" data-swatch="orange" title="Unstable" />
+              <span class="my-preview__swatch" data-swatch="blue" title="Info" />
+            </div>
+          </div>
+        </div>
+
+        <div class="my-preview__card" data-preview-mode="dark">
+          <div class="my-preview__header">
+            <span class="my-preview__label">${%Dark}</span>
+            <span class="my-preview__pill">${%Accent}</span>
+          </div>
+          <div class="my-preview__surface">
+            <div class="my-preview__title">Jenkins Pipeline</div>
+            <div class="my-preview__subtitle">Last build #42 · 2m ago</div>
+            <div class="my-preview__swatches">
+              <span class="my-preview__swatch" data-swatch="green" title="Success" />
+              <span class="my-preview__swatch" data-swatch="red" title="Failure" />
+              <span class="my-preview__swatch" data-swatch="orange" title="Unstable" />
+              <span class="my-preview__swatch" data-swatch="blue" title="Info" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </f:entry>
+  </div>
+</j:jelly>

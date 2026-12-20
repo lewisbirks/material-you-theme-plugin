@@ -1,0 +1,10 @@
+---
+appearance:
+  materialYouTheme:
+    seedColor: "#0B57D0"
+    scheme: EXPRESSIVE
+    contrast: HIGH
+  themeManager:
+    theme:
+      light: "materialYouLight"
+      dark: "materialYouDark"

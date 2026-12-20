@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+  <!-- Exclude vendored upstream Google Material Color Utilities sources -->
+  <Match>
+    <Package name="~io\.jenkins\.plugins\.theme\.materialyou\.mcu(\..*)?" />
+  </Match>
+</FindBugsFilter>

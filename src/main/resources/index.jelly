@@ -1,0 +1,4 @@
+<?jelly escape-by-default='true'?>
+<div>
+  Dynamic Material You (Material 3) Light and Dark themes for Jenkins generated from a configurable seed colour, scheme variant, and contrast level.
+</div>
