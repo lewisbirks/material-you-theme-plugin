@@ -1,7 +1,10 @@
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:f="/lib/form" xmlns:my="/lib/material-you">
+  <div class="jenkins-section__description">
+    ${%description}
+  </div>
   <f:optionalBlock field="customThemeEnabled"
-                   title="${%Customize Material You colour and scheme}"
+                   title="${%overrideTitle}"
                    inline="true">
     <my:paletteConfig />
   </f:optionalBlock>
