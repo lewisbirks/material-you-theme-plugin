@@ -2,16 +2,23 @@ package io.jenkins.plugins.theme.materialyou;
 
 import edu.umd.cs.findbugs.annotations.NonNull;
 import io.jenkins.plugins.theme.materialyou.mcu.blend.Blend;
+import io.jenkins.plugins.theme.materialyou.mcu.dynamiccolor.DynamicColor;
 import io.jenkins.plugins.theme.materialyou.mcu.dynamiccolor.DynamicScheme;
 import io.jenkins.plugins.theme.materialyou.mcu.dynamiccolor.MaterialDynamicColors;
 import io.jenkins.plugins.theme.materialyou.mcu.hct.Hct;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Generates namespaced Material You CSS custom properties for Jenkins from a {@link
- * MaterialYouSettings} configuration, caching generated stylesheets in a bounded LRU cache.
+ * MaterialYouSettings} configuration using classpath CSS templates, caching generated stylesheets
+ * in a bounded LRU cache.
  */
 public final class MaterialYouCssGenerator {
 
@@ -19,10 +26,35 @@ public final class MaterialYouCssGenerator {
 
     private static final MaterialDynamicColors MDC = new MaterialDynamicColors();
 
+    private static final String THEME_TEMPLATE = loadTemplate("theme.template.css");
+    private static final String DARK_OVERRIDES_TEMPLATE = loadTemplate("dark-overrides.template.css");
+
+    /** Material 3 dynamic roles emitted as {@code --md-sys-color-*} CSS custom properties. */
+    private static final Map<String, DynamicColor> M3_ROLES;
+
     /** Base Jenkins palette colours (sRGB ARGB) harmonized toward the user's seed hue. */
     private static final Map<String, Integer> BASE_SEMANTIC_COLORS;
 
     static {
+        Map<String, DynamicColor> roles = new LinkedHashMap<>();
+        roles.put("--md-sys-color-primary", MDC.primary());
+        roles.put("--md-sys-color-on-primary", MDC.onPrimary());
+        roles.put("--md-sys-color-primary-container", MDC.primaryContainer());
+        roles.put("--md-sys-color-on-primary-container", MDC.onPrimaryContainer());
+        roles.put("--md-sys-color-secondary", MDC.secondary());
+        roles.put("--md-sys-color-secondary-container", MDC.secondaryContainer());
+        roles.put("--md-sys-color-tertiary", MDC.tertiary());
+        roles.put("--md-sys-color-surface", MDC.surface());
+        roles.put("--md-sys-color-surface-container-low", MDC.surfaceContainerLow());
+        roles.put("--md-sys-color-surface-container", MDC.surfaceContainer());
+        roles.put("--md-sys-color-surface-container-high", MDC.surfaceContainerHigh());
+        roles.put("--md-sys-color-surface-container-highest", MDC.surfaceContainerHighest());
+        roles.put("--md-sys-color-on-surface", MDC.onSurface());
+        roles.put("--md-sys-color-on-surface-variant", MDC.onSurfaceVariant());
+        roles.put("--md-sys-color-outline", MDC.outline());
+        roles.put("--md-sys-color-outline-variant", MDC.outlineVariant());
+        M3_ROLES = Collections.unmodifiableMap(roles);
+
         Map<String, Integer> colors = new LinkedHashMap<>();
         colors.put("red", 0xFFD93025);
         colors.put("orange", 0xFFE37400);
@@ -103,156 +135,42 @@ public final class MaterialYouCssGenerator {
 
     private static String buildCss(MaterialYouSettings settings, boolean isDark) {
         int seedArgb = settings.toArgb();
-        Hct sourceHct = Hct.fromInt(seedArgb);
         DynamicScheme scheme = settings.scheme()
-                .createScheme(sourceHct, isDark, settings.contrast().getLevel());
+                .createScheme(Hct.fromInt(seedArgb), isDark, settings.contrast().getLevel());
+
+        Map<String, String> tokenMap = new LinkedHashMap<>();
+        M3_ROLES.forEach((varName, role) -> tokenMap.put(varName, toHex(role.getArgb(scheme))));
+        BASE_SEMANTIC_COLORS.forEach(
+                (name, baseArgb) -> tokenMap.put("--" + name, toHex(harmonizeForMode(baseArgb, seedArgb, isDark))));
+
+        String tokensBlock = tokenMap.entrySet().stream()
+                .map(entry -> "  " + entry.getKey() + ": " + entry.getValue() + ";")
+                .collect(Collectors.joining("\n"));
 
         String themeKey = isDark ? MaterialYouDarkTheme.THEME_KEY : MaterialYouLightTheme.THEME_KEY;
-        String surface = toHex(MDC.surface().getArgb(scheme));
-        String surfaceContainerLow = toHex(MDC.surfaceContainerLow().getArgb(scheme));
-        String surfaceContainer = toHex(MDC.surfaceContainer().getArgb(scheme));
-        String surfaceContainerHigh = toHex(MDC.surfaceContainerHigh().getArgb(scheme));
-        String surfaceContainerHighest = toHex(MDC.surfaceContainerHighest().getArgb(scheme));
-        String primary = toHex(MDC.primary().getArgb(scheme));
-        String onPrimary = toHex(MDC.onPrimary().getArgb(scheme));
-        String primaryContainer = toHex(MDC.primaryContainer().getArgb(scheme));
-        String onPrimaryContainer = toHex(MDC.onPrimaryContainer().getArgb(scheme));
-        String secondary = toHex(MDC.secondary().getArgb(scheme));
-        String secondaryContainer = toHex(MDC.secondaryContainer().getArgb(scheme));
-        String tertiary = toHex(MDC.tertiary().getArgb(scheme));
-        String onSurface = toHex(MDC.onSurface().getArgb(scheme));
-        String onSurfaceVariant = toHex(MDC.onSurfaceVariant().getArgb(scheme));
-        String outline = toHex(MDC.outline().getArgb(scheme));
-        String outlineVariant = toHex(MDC.outlineVariant().getArgb(scheme));
-
-        StringBuilder css = new StringBuilder(2048);
-        css.append("/* Generated by Material You Theme (seed=")
-                .append(settings.seedColor())
-                .append(", scheme=")
-                .append(settings.scheme().name())
-                .append(", contrast=")
-                .append(settings.contrast().name())
-                .append(", mode=")
-                .append(isDark ? "dark" : "light")
-                .append(") */\n");
-
-        css.append("[data-theme=")
-                .append(themeKey)
-                .append("], .app-theme-picker__picker[data-theme=")
-                .append(themeKey)
-                .append("] {\n");
-
-        // Material 3 system colour tokens
-        css.append("  --md-sys-color-primary: ").append(primary).append(";\n");
-        css.append("  --md-sys-color-on-primary: ").append(onPrimary).append(";\n");
-        css.append("  --md-sys-color-primary-container: ")
-                .append(primaryContainer)
-                .append(";\n");
-        css.append("  --md-sys-color-on-primary-container: ")
-                .append(onPrimaryContainer)
-                .append(";\n");
-        css.append("  --md-sys-color-secondary: ").append(secondary).append(";\n");
-        css.append("  --md-sys-color-secondary-container: ")
-                .append(secondaryContainer)
-                .append(";\n");
-        css.append("  --md-sys-color-tertiary: ").append(tertiary).append(";\n");
-        css.append("  --md-sys-color-surface: ").append(surface).append(";\n");
-        css.append("  --md-sys-color-surface-container-low: ")
-                .append(surfaceContainerLow)
-                .append(";\n");
-        css.append("  --md-sys-color-surface-container: ")
-                .append(surfaceContainer)
-                .append(";\n");
-        css.append("  --md-sys-color-surface-container-high: ")
-                .append(surfaceContainerHigh)
-                .append(";\n");
-        css.append("  --md-sys-color-surface-container-highest: ")
-                .append(surfaceContainerHighest)
-                .append(";\n");
-        css.append("  --md-sys-color-on-surface: ").append(onSurface).append(";\n");
-        css.append("  --md-sys-color-on-surface-variant: ")
-                .append(onSurfaceVariant)
-                .append(";\n");
-        css.append("  --md-sys-color-outline: ").append(outline).append(";\n");
-        css.append("  --md-sys-color-outline-variant: ").append(outlineVariant).append(";\n\n");
-
-        // Jenkins surfaces & elevation
-        css.append("  --background: var(--md-sys-color-surface);\n");
-        css.append("  --elevation-1-background: var(--md-sys-color-surface-container-low);\n");
-        css.append("  --elevation-2-background: var(--md-sys-color-surface-container);\n");
-        css.append("  --elevation-3-background: var(--md-sys-color-surface-container-high);\n");
-        css.append("  --elevation-4-background: var(--md-sys-color-surface-container-highest);\n\n");
-
-        // Accent & text
-        css.append("  --accent-color: var(--md-sys-color-primary);\n");
-        css.append("  --text-color: var(--md-sys-color-on-surface);\n");
-        css.append("  --text-color-secondary: var(--md-sys-color-on-surface-variant);\n");
-        css.append("  --jenkins-border-color: var(--md-sys-color-outline-variant);\n");
-        css.append("  --panel-border-color: var(--md-sys-color-outline-variant);\n");
-        css.append("  --tabs-item-background--selected: var(--md-sys-color-secondary-container);\n\n");
-
-        // Interactive states
-        css.append("  --button-background: oklch(from var(--text-color-secondary) l c h / 0.075);\n");
-        css.append("  --button-background--hover: oklch(from var(--text-color-secondary) l c h / 0.125);\n");
-        css.append("  --button-background--active: oklch(from var(--text-color-secondary) l c h / 0.175);\n");
-        css.append("  --button-box-shadow--focus: oklch(from var(--accent-color) l c h / 0.25);\n");
-        css.append("  --item-background--hover: oklch(from var(--text-color-secondary) l c h / 0.1);\n");
-        css.append("  --item-background--active: oklch(from var(--text-color-secondary) l c h / 0.15);\n");
-        css.append("  --item-box-shadow--focus: oklch(from var(--accent-color) l c h / 0.2);\n\n");
-
-        // Harmonized Jenkins semantic palette colours
-        for (Map.Entry<String, Integer> entry : BASE_SEMANTIC_COLORS.entrySet()) {
-            String name = entry.getKey();
-            String hex = toHex(harmonizeForMode(entry.getValue(), seedArgb, isDark));
-            css.append("  --").append(name).append(": ").append(hex).append(";\n");
-        }
-        css.append("\n");
-        for (String name : BASE_SEMANTIC_COLORS.keySet()) {
-            css.append("  --light-")
-                    .append(name)
-                    .append(": oklch(from var(--")
-                    .append(name)
-                    .append(") calc(l + 0.18) c h);\n");
-            css.append("  --dark-")
-                    .append(name)
-                    .append(": oklch(from var(--")
-                    .append(name)
-                    .append(") calc(l - 0.18) c h);\n");
-        }
-        css.append("\n");
-
-        css.append("  color-scheme: ").append(isDark ? "dark" : "light").append(";\n\n");
-
-        // Backwards compatibility aliases matching modern Jenkins theme plugins
-        css.append("  --card-background: var(--elevation-2-background);\n");
-        css.append("  --table-background: var(--elevation-2-background);\n");
-        css.append("  --input-color: var(--elevation-2-background);\n");
-        css.append("  --overlay-surface-background: var(--elevation-3-background);\n");
-        css.append("  --dialog-background: var(--elevation-3-background);\n");
-        css.append("  --body-background-top: color-mix(in oklch, white 2%, var(--elevation-1-background));\n");
-        css.append("  --body-background-bottom: color-mix(in oklch, black 0.5%, var(--elevation-1-background));\n");
-        css.append("}\n");
+        String css = THEME_TEMPLATE
+                .replace("{{seedColor}}", settings.seedColor())
+                .replace("{{scheme}}", settings.scheme().name())
+                .replace("{{contrast}}", settings.contrast().name())
+                .replace("{{colorScheme}}", isDark ? "dark" : "light")
+                .replace("{{themeKey}}", themeKey)
+                .replace("{{tokens}}", tokensBlock);
 
         if (isDark) {
-            css.append("\n[data-theme=")
-                    .append(themeKey)
-                    .append("] .app-page-frame__background::before,\n.app-theme-picker__picker[data-theme=")
-                    .append(themeKey)
-                    .append("] .app-page-frame__background::before {\n")
-                    .append("  --background: var(--body-background-bottom);\n")
-                    .append("  background-color: var(--body-background-bottom);\n")
-                    .append("}\n\n")
-                    .append("[data-theme=")
-                    .append(themeKey)
-                    .append(
-                            "] .jenkins-bottom-app-bar__shadow:not(.jenkins-dialog *),\n.app-theme-picker__picker[data-theme=")
-                    .append(themeKey)
-                    .append("] .jenkins-bottom-app-bar__shadow:not(.jenkins-dialog *) {\n")
-                    .append("  --background: var(--body-background-bottom);\n")
-                    .append("}\n");
+            css = css + DARK_OVERRIDES_TEMPLATE.replace("{{themeKey}}", themeKey);
         }
+        return css;
+    }
 
-        return css.toString();
+    private static String loadTemplate(String resourceName) {
+        try (InputStream in = MaterialYouCssGenerator.class.getResourceAsStream(resourceName)) {
+            if (in == null) {
+                throw new IllegalStateException("Missing CSS template resource: " + resourceName);
+            }
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load CSS template: " + resourceName, e);
+        }
     }
 
     private static int harmonizeForMode(int baseArgb, int seedArgb, boolean isDark) {

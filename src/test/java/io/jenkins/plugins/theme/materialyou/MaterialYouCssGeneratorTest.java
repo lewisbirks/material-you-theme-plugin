@@ -6,7 +6,11 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.sameInstance;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,6 +18,27 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class MaterialYouCssGeneratorTest {
+
+    static Stream<Arguments> fixtureCases() {
+        return Stream.of(
+                Arguments.of(
+                        "expected-light.css",
+                        new MaterialYouSettings("#0B57D0", MaterialYouScheme.TONAL_SPOT, MaterialYouContrast.STANDARD),
+                        false),
+                Arguments.of(
+                        "expected-dark.css",
+                        new MaterialYouSettings("#0B57D0", MaterialYouScheme.EXPRESSIVE, MaterialYouContrast.HIGH),
+                        true));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("fixtureCases")
+    void matchesExpectedCssFixture(String fixtureName, MaterialYouSettings settings, boolean isDark)
+            throws IOException {
+        String actual = normalizeNewlines(MaterialYouCssGenerator.generateCss(settings, isDark));
+        String expected = normalizeNewlines(readFixture(fixtureName));
+        assertThat(actual, is(expected));
+    }
 
     static Stream<Arguments> allCombinations() {
         return Stream.of(MaterialYouScheme.values())
@@ -31,16 +56,9 @@ class MaterialYouCssGeneratorTest {
 
         String expectedKey = isDark ? MaterialYouDarkTheme.THEME_KEY : MaterialYouLightTheme.THEME_KEY;
         assertThat(css, containsString("[data-theme=" + expectedKey + "]"));
-        assertThat(css, containsString(".app-theme-picker__picker[data-theme=" + expectedKey + "]"));
         assertThat(css, containsString("color-scheme: " + (isDark ? "dark" : "light") + ";"));
-        assertThat(css, containsString("--background: var(--md-sys-color-surface);"));
-        assertThat(css, containsString("--accent-color: var(--md-sys-color-primary);"));
-        assertThat(css, containsString("--elevation-1-background:"));
-        assertThat(css, containsString("--elevation-4-background:"));
-        assertThat(css, containsString("--red: #"));
-        assertThat(css, containsString("--green: #"));
-        assertThat(css, containsString("--orange: #"));
-        assertThat(css, containsString("--blue: #"));
+        assertThat(css, not(containsString("{{")));
+        assertThat(css, not(containsString("}}")));
     }
 
     @Test
@@ -84,5 +102,16 @@ class MaterialYouCssGeneratorTest {
         assertThat(light.get("background"), is(not(dark.get("background"))));
         assertThat(light.get("accent"), containsString("#"));
         assertThat(dark.get("green"), containsString("#"));
+    }
+
+    private static String readFixture(String name) throws IOException {
+        try (InputStream in = Objects.requireNonNull(
+                MaterialYouCssGeneratorTest.class.getResourceAsStream(name), "Missing test fixture: " + name)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String normalizeNewlines(String text) {
+        return text.replace("\r\n", "\n");
     }
 }

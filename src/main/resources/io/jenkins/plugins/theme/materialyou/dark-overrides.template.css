@@ -1,0 +1,11 @@
+
+[data-theme={{themeKey}}] .app-page-frame__background::before,
+.app-theme-picker__picker[data-theme={{themeKey}}] .app-page-frame__background::before {
+  --background: var(--body-background-bottom);
+  background-color: var(--body-background-bottom);
+}
+
+[data-theme={{themeKey}}] .jenkins-bottom-app-bar__shadow:not(.jenkins-dialog *),
+.app-theme-picker__picker[data-theme={{themeKey}}] .jenkins-bottom-app-bar__shadow:not(.jenkins-dialog *) {
+  --background: var(--body-background-bottom);
+}
